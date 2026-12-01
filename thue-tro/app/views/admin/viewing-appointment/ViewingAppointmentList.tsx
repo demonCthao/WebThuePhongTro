@@ -70,9 +70,9 @@ export default function ViewingAppointmentList() {
     };
 
     return (
-        <div className="flex h-full min-h-0 flex-col gap-3">
+        <div className="flex h-screen flex-col overflow-hidden py-5">
             {/* TABLE */}
-            <div className="min-h-0 min-w-0 flex-1">
+            <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
                 <DynamicTable
                     title="Quản lý quảng cáo"
                     description="Quản lý danh sách quảng cáo trên hệ thống"
@@ -87,8 +87,8 @@ export default function ViewingAppointmentList() {
                     onPageChange={onChangePage}
                     currentPage={filters.pageIndex}
                 />
-            </div>
-            
+            </main>
+
             <ViewingAppointmentModal
                 isOpen={isViewingModalOpen}
                 onClose={() => {

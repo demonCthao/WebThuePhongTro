@@ -12,9 +12,7 @@ import type {
 import { roomsColumns } from "./RoomTable";
 import Button from "app/components/common/Button";
 import { useMemo, useState } from "react";
-import RoomModal, {
-    type RoomFormData,
-} from "./RoomModal";
+import RoomModal, { type RoomFormData } from "./RoomModal";
 import type { Option } from "app/data/mock";
 
 export default function RoomList() {
@@ -146,9 +144,9 @@ export default function RoomList() {
     mapRoomToFormData;
 
     return (
-        <div className="flex h-full min-h-0 flex-col gap-3">
+        <div className="flex h-screen flex-col overflow-hidden py-5">
             {/* ADD BUTTON */}
-            <div className="flex shrink-0 justify-end">
+            <div className="flex shrink-0 justify-end mt-2">
                 <Button
                     type="button"
                     onClick={handleAdd}
@@ -157,20 +155,22 @@ export default function RoomList() {
                     + Thêm bài đăng phòng
                 </Button>
             </div>
-            {isLoading ? (
-                <Loading />
-            ) : (
-                <DynamicTable
-                    title="Quản lý bài đăng phòng"
-                    description="Quản lý bài đăng phòng"
-                    data={data?.list ?? []}
-                    columns={roomsColumns}
-                    onChoose={handleChoose}
-                    useCanMutation={true}
-                    pageSize={data?.total}
-                    getRowId={(ward) => ward.id}
-                />
-            )}
+            <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
+                {isLoading ? (
+                    <Loading />
+                ) : (
+                    <DynamicTable
+                        title="Quản lý bài đăng phòng"
+                        description="Quản lý bài đăng phòng"
+                        data={data?.list ?? []}
+                        columns={roomsColumns}
+                        onChoose={handleChoose}
+                        useCanMutation={true}
+                        pageSize={data?.total}
+                        getRowId={(ward) => ward.id}
+                    />
+                )}
+            </main>
 
             <RoomModal
                 open={isOpenModal}

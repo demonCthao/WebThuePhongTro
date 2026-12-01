@@ -159,12 +159,19 @@ export default function AdsList() {
         }));
     };
 
+    const onPageSizeChange = (pageSize: number) => {
+        setFilters({
+            ...filters,
+            pageSize: pageSize,
+        });
+    };
+
     // ==========================================
     // RENDER
     // ==========================================
 
     return (
-        <div className="flex h-full min-h-0 flex-col gap-3">
+        <div className="flex h-screen flex-col overflow-hidden py-5">
             {/* SEARCH FILTER */}
 
             <div className="shrink-0">
@@ -183,7 +190,7 @@ export default function AdsList() {
 
             {/* ADD BUTTON */}
 
-            <div className="flex shrink-0 justify-end">
+            <div className="flex shrink-0 justify-end mt-2">
                 <Button
                     type="button"
                     onClick={handleAdd}
@@ -195,7 +202,7 @@ export default function AdsList() {
 
             {/* TABLE */}
 
-            <div className="min-h-0 min-w-0 flex-1">
+            <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
                 <DynamicTable
                     title="Quản lý quảng cáo"
                     description="Quản lý danh sách quảng cáo trên hệ thống"
@@ -209,8 +216,9 @@ export default function AdsList() {
                     getRowId={(ads) => ads.id}
                     onPageChange={onChangePage}
                     currentPage={filters.pageIndex}
+                    onPageSizeChange={onPageSizeChange}
                 />
-            </div>
+            </main>
 
             {/* ADD / EDIT MODAL */}
 

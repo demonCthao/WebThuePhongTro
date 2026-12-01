@@ -25,11 +25,17 @@ export default function WardsList() {
     const [filters, setFilters] = useState({
         wardName: "",
         wardCode: "",
+        pageIndex: 1,
+        pageSize: 10,
     });
 
     const { data, isLoading, refetch } = useFetch<DataList<Wards>>({
-        url: `/wards?name=${filters.wardName}&code=${filters.wardCode}`,
-        key: ["wards"],
+        url: `/wards?name=${filters.wardName}&code=${filters.wardCode}&pageIndex=${filters.pageIndex}&pageSize=${filters.pageSize}`,
+        key: [
+            "wards",
+            filters.pageIndex.toString(),
+            filters.pageSize.toString(),
+        ],
     });
 
     const { data: dataProvinces } = useFetch<DataList<Provinces>>({
@@ -82,6 +88,20 @@ export default function WardsList() {
         setIsModalOpen(true);
     };
 
+    const onChangePage = (page: number) => {
+        setFilters((prev) => ({
+            ...prev,
+            pageIndex: page,
+        }));
+    };
+
+    const onPageSizeChange = (pageSize: number) => {
+        setFilters({
+            ...filters,
+            pageSize: pageSize,
+        });
+    };
+
     const handleChoose = (ward: Wards, type: TableAction) => {
         setSelectedWard({
             province_id: String(ward.province_id),
@@ -112,20 +132,24 @@ export default function WardsList() {
         setIsModalDeleteOpen(false);
     };
 
+    const handleReset = () => {
+        setFilters({
+            wardName: "",
+            wardCode: "",
+            pageIndex: 1,
+            pageSize: 10,
+        });
+
+        refetch();
+    };
+
     return (
-        <div className="flex h-full min-h-0 flex-col gap-3">
+        <div className="flex h-screen flex-col overflow-hidden py-5">
             {/* SEARCH FILTER */}
             <div className="shrink-0">
                 <SearchFilter
                     loading={isLoading}
-                    onReset={() => {
-                        setFilters({
-                            wardName: "",
-                            wardCode: "",
-                        });
-
-                        refetch();
-                    }}
+                    onReset={handleReset}
                     onSearch={() => refetch()}
                 >
                     <TextField
@@ -147,7 +171,7 @@ export default function WardsList() {
             </div>
 
             {/* ADD BUTTON */}
-            <div className="flex shrink-0 justify-end">
+            <div className="flex shrink-0 justify-end mt-2">
                 <Button
                     type="button"
                     onClick={handleAdd}
@@ -158,7 +182,7 @@ export default function WardsList() {
             </div>
 
             {/* TABLE */}
-            <div className="min-h-0 min-w-0 flex-1">
+            <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
                 <DynamicTable
                     title="Quản lý phường xã"
                     description="Quản lý danh sách phường xã trên hệ thống"
@@ -170,8 +194,9 @@ export default function WardsList() {
                     totalItems={data?.total ?? 0}
                     isLoading={isLoading}
                     getRowId={(ward) => ward.id}
+                    onPageSizeChange={onPageSizeChange}
                 />
-            </div>
+            </main>
 
             {/* MODAL */}
             <WardModal

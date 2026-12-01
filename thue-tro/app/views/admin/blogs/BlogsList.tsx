@@ -23,12 +23,10 @@ export default function BlogsList() {
         }));
     };
 
-    const handleChoose = (blog: BlogPosts) => {
-
-    };
+    const handleChoose = (blog: BlogPosts) => {};
 
     return (
-        <div className="flex h-full min-h-0 flex-col gap-3">
+        <div className="flex h-screen flex-col overflow-hidden py-5">
             {/* SEARCH FILTER */}
             <div className="shrink-0">
                 <SearchFilter
@@ -45,15 +43,13 @@ export default function BlogsList() {
                     <TextField
                         label="Tiêu đề"
                         value={filters.title}
-                        onChange={(value) =>
-                            handleFilterChange("title", value)
-                        }
+                        onChange={(value) => handleFilterChange("title", value)}
                     />
                 </SearchFilter>
             </div>
 
             {/* TABLE */}
-            <div className="flex-1 min-h-0 min-w-0">
+            <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
                 <DynamicTable
                     title="Quản lý bài viết"
                     description="Quản lý bài viết trên hệ thống"
@@ -66,7 +62,7 @@ export default function BlogsList() {
                     isLoading={isLoading}
                     getRowId={(province) => province.id}
                 />
-            </div>
+            </main>
         </div>
     );
 }

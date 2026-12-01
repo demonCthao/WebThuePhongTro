@@ -30,7 +30,11 @@ export default function ProvincesList() {
     });
     const { data, isLoading, refetch } = useFetch<DataList<Provinces>>({
         url: `/provinces?name=${filters.provinceName}&code=${filters.provinceCode}&pageIndex=${filters.pageIndex}&pageSize=${filters.pageSize}`,
-        key: ["provinces", filters.pageIndex.toString(), filters.pageSize.toString()],
+        key: [
+            "provinces",
+            filters.pageIndex.toString(),
+            filters.pageSize.toString(),
+        ],
     });
     const { mutate, isPending } = useMutationRequest({
         key: ["provinces-delete"],
@@ -92,8 +96,15 @@ export default function ProvincesList() {
         });
     };
 
+    const onPageSizeChange = (pageSize: number) => {
+        setFilters({
+            ...filters,
+            pageSize: pageSize,
+        });
+    };
+
     return (
-        <div className="flex h-full min-h-0 flex-col gap-3">
+        <div className="flex h-screen flex-col overflow-hidden py-5">
             {/* SEARCH FILTER */}
             <div className="shrink-0">
                 <SearchFilter
@@ -103,7 +114,7 @@ export default function ProvincesList() {
                             provinceName: "",
                             provinceCode: "",
                             pageIndex: 1,
-                            pageSize: 10
+                            pageSize: 10,
                         });
 
                         refetch();
@@ -129,7 +140,7 @@ export default function ProvincesList() {
             </div>
 
             {/* ADD BUTTON */}
-            <div className="flex shrink-0 justify-end">
+            <div className="flex shrink-0 justify-end mt-2">
                 <Button
                     type="button"
                     onClick={handleAdd}
@@ -140,7 +151,7 @@ export default function ProvincesList() {
             </div>
 
             {/* TABLE */}
-            <div className="flex-1 min-h-0 min-w-0">
+            <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-2">
                 <DynamicTable
                     title="Quản lý tỉnh"
                     description="Quản lý danh sách tỉnh thành trên hệ thống"
@@ -154,8 +165,9 @@ export default function ProvincesList() {
                     getRowId={(province) => province.id}
                     onPageChange={onChangePage}
                     currentPage={filters.pageIndex}
+                    onPageSizeChange={onPageSizeChange}
                 />
-            </div>
+            </main>
 
             {/* MODAL */}
             <ProvinceModal
