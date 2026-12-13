@@ -17,10 +17,14 @@ import type { Option } from "app/data/mock";
 
 export default function RoomList() {
     const [isOpenModal, setIsOpenModal] = useState<boolean>(false);
+    const [filters, setFilters] = useState({
+        pageIndex: 1,
+        pageSize: 10,
+    })
     const [rooms, setRooms] = useState<RoomFormData | null>(null);
     const { data, isLoading, refetch } = useFetch<DataList<Rooms>>({
-        url: `/rooms`,
-        key: ["rooms/all"],
+        url: `/rooms?pageIndex=${filters.pageIndex}&pageSize=${filters.pageSize}`,
+        key: ["rooms/all", filters.pageIndex.toString(), filters.pageSize.toString()],
     });
     const { data: dataProvinces } = useFetch<DataList<Provinces>>({
         url: "/provinces/all",
@@ -77,6 +81,20 @@ export default function RoomList() {
             })),
         [dataAmenities],
     );
+
+    const onChangePage = (page: number) => {
+        setFilters((prev) => ({
+            ...prev,
+            pageIndex: page,
+        }));
+    };
+
+    const onPageSizeChange = (pageSize: number) => {
+        setFilters({
+            ...filters,
+            pageSize: pageSize,
+        });
+    };
 
     const mapRoomToFormData = (room: Rooms): RoomFormData => {
         return {
@@ -168,6 +186,8 @@ export default function RoomList() {
                         useCanMutation={true}
                         pageSize={data?.total}
                         getRowId={(ward) => ward.id}
+                        onPageSizeChange={onPageSizeChange}
+                        onPageChange={onChangePage}
                     />
                 )}
             </main>

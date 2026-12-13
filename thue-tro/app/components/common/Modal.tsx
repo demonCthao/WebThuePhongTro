@@ -42,13 +42,12 @@ export default function Modal({
     <dialog
       ref={ref}
       onClose={onClose}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose(); // bấm ra ngoài thì đóng
-      }}
+      onCancel={(e) => e.preventDefault()}
       className={cn(
         "m-auto rounded-xl p-0 shadow-xl backdrop:bg-black/50",
         modalSizeClasses[size ?? "md"],
       )}
+
     >
       <div className="flex max-h-[90vh] flex-col">
         <div className="flex shrink-0 items-center justify-between px-6 py-4 shadow-[0_1px_4px_rgba(0,0,0,0.08)]">

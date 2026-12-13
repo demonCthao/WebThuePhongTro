@@ -195,6 +195,7 @@ export default function WardsList() {
                     isLoading={isLoading}
                     getRowId={(ward) => ward.id}
                     onPageSizeChange={onPageSizeChange}
+                    onPageChange={onChangePage}
                 />
             </main>
 

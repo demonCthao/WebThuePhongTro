@@ -36,7 +36,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   const { values, errors, setField, validateField, validateAll } =
     useForm<LoginValues>({ phone: "", password: "" }, validate);
   const [formError, setFormError] = useState("");
-  const { mutate: mutateSendOtp } = useMutationRequest<
+  const { mutate: mutateSendOtp, isPending: isPendingSendOtp } = useMutationRequest<
     AuthSession,
     {
       userId: string;
@@ -51,7 +51,8 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
         navigate(`${VERIFY_OTP}?redirect=${encodeURIComponent(redirectTo)}`);
       },
       onError: (error: ApiError) => {
-        setFormError(error.message ?? "");
+        console.log("🚀 ~ LoginForm ~ error:", error)
+        setFormError("Không thể gửi email OTP");
       },
     },
   });
@@ -67,17 +68,17 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
 
         return;
 
-        if (data.user.email_verified_at) {
-          saveSession(data);
-          navigate(redirectTo);
+        // if (data.user.email_verified_at) {
+        //   saveSession(data);
+        //   navigate(redirectTo);
 
-          return;
-        }
+        //   return;
+        // }
 
-        mutateSendOtp({
-          userId: data.user.id,
-          type: OtpType.EMAIL,
-        });
+        // mutateSendOtp({
+        //   userId: data.user.id,
+        //   type: OtpType.EMAIL,
+        // });
       },
       onError: (error: ApiError) => {
         setFormError(error.message ?? "");
@@ -145,7 +146,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
         </p>
       )}
 
-      <Button type="submit" loading={isPending} variant="destructive" className="py-2.5 text-md">
+      <Button type="submit" loading={isPending || isPendingSendOtp} variant="destructive" className="py-2.5 text-md">
         Đăng nhập
       </Button>
     </form>
