@@ -190,8 +190,8 @@ export default function WardsList() {
                     columns={wardsColumns}
                     onChoose={handleChoose}
                     useCanMutation={true}
-                    pageSize={10}
-                    totalItems={data?.total ?? 0}
+                    totalItems={data?.total}
+                    pageSize={filters?.pageSize}
                     isLoading={isLoading}
                     getRowId={(ward) => ward.id}
                     onPageSizeChange={onPageSizeChange}

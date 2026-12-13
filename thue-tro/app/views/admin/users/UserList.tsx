@@ -13,6 +13,8 @@ export default function UserList() {
         name: "",
         email: "",
         phone: "",
+        pageIndex: 1,
+        pageSize: 10,
     });
 
     const handleFilterChange = (key: keyof typeof filters, value: string) => {
@@ -34,9 +36,25 @@ export default function UserList() {
             name: "",
             email: "",
             phone: "",
+            pageIndex: 1,
+            pageSize: 10,
         });
 
         refetch();
+    };
+
+    const onChangePage = (page: number) => {
+        setFilters((prev) => ({
+            ...prev,
+            pageIndex: page,
+        }));
+    };
+
+    const onPageSizeChange = (pageSize: number) => {
+        setFilters({
+            ...filters,
+            pageSize: pageSize,
+        });
     };
 
     return (
@@ -76,10 +94,12 @@ export default function UserList() {
                     columns={usersColumns}
                     onChoose={handleChoose}
                     useCanMutation={true}
-                    pageSize={10}
-                    totalItems={data?.total ?? 0}
+                    totalItems={data?.total}
+                    pageSize={filters?.pageSize}
                     isLoading={isLoading}
                     getRowId={(user) => user.id}
+                    onPageSizeChange={onPageSizeChange}
+                    onPageChange={onChangePage}
                 />
             </main>
         </div>

@@ -184,7 +184,8 @@ export default function RoomList() {
                         columns={roomsColumns}
                         onChoose={handleChoose}
                         useCanMutation={true}
-                        pageSize={data?.total}
+                        totalItems={data?.total}
+                        pageSize={filters?.pageSize}
                         getRowId={(ward) => ward.id}
                         onPageSizeChange={onPageSizeChange}
                         onPageChange={onChangePage}
