@@ -1,6 +1,7 @@
 import Button from "app/components/common/Button";
 import TextField from "app/components/common/TextField";
 import { VERIFY_OTP } from "app/const/router";
+import { OtpType } from "app/enums";
 import { saveSession } from "app/helper/auth-storage";
 import { isValidPhone } from "app/helper/validators";
 import { useForm } from "app/hooks/useForm";
@@ -11,11 +12,6 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 
 type LoginValues = { phone: string; password: string };
-
-export enum OtpType {
-  EMAIL = "email",
-  PHONE = "phone",
-}
 
 function validate(values: LoginValues) {
   const errors: Partial<Record<keyof LoginValues, string>> = {};
@@ -31,7 +27,6 @@ interface LoginFormProps {
 }
 
 export default function LoginForm({ redirectTo }: LoginFormProps) {
-  console.log("🚀 ~ LoginForm ~ redirectTo:", redirectTo);
   const navigate = useNavigate();
   const { values, errors, setField, validateField, validateAll } =
     useForm<LoginValues>({ phone: "", password: "" }, validate);
@@ -52,7 +47,6 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
         navigate(`${VERIFY_OTP}?redirect=${encodeURIComponent(redirectTo)}&userId=${userId}`);
       },
       onError: (error: ApiError) => {
-        console.log("🚀 ~ LoginForm ~ error:", error)
         setFormError("Không thể gửi email OTP");
       },
     },
@@ -64,23 +58,23 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
     method: "post",
     options: {
       onSuccess: (data: AuthSession) => {
-        saveSession(data);
-        navigate(redirectTo);
+        // saveSession(data);
+        // navigate(redirectTo);
 
-        return;
+        // return;
 
-        // if (data.user.email_verified_at) {
-        //   saveSession(data);
-        //   navigate(redirectTo);
+        if (data.user.email_verified_at) {
+          saveSession(data);
+          navigate(redirectTo);
 
-        //   return;
-        // }
+          return;
+        }
 
-        // setUserId(data.user.id)
-        // mutateSendOtp({
-        //   userId: data.user.id,
-        //   type: OtpType.EMAIL,
-        // });
+        setUserId(data.user.id)
+        mutateSendOtp({
+          userId: data.user.id,
+          type: OtpType.EMAIL,
+        });
       },
       onError: (error: ApiError) => {
         setFormError(error.message ?? "");

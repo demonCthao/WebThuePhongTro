@@ -1,15 +1,19 @@
-import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { Gift } from "lucide-react";
-import ReferralHelp from "./ReferralHelp";
-import { isValidEmail, isValidPhone, MIN_PASSWORD_LENGTH } from "app/helper/validators";
-import TextField from "app/components/common/TextField";
 import Button from "app/components/common/Button";
+import TextField from "app/components/common/TextField";
+import { VERIFY_OTP } from "app/const/router";
+import {
+  isValidEmail,
+  isValidPhone,
+  MIN_PASSWORD_LENGTH,
+} from "app/helper/validators";
 import { useForm } from "app/hooks/useForm";
 import { useMutationRequest } from "app/hooks/useMutation";
-import type { AuthSession } from "app/types/auth";
-import { saveSession } from "app/helper/auth-storage";
 import type { ApiError } from "app/types/api-error";
+import type { AuthSession } from "app/types/auth";
+import { useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router";
+import ReferralHelp from "./ReferralHelp";
+import { OtpType } from "app/enums";
 
 type RegisterValues = {
   fullName: string;
@@ -43,10 +47,13 @@ function validate(values: RegisterValues) {
 
 interface RegisterFormProps {
   redirectTo: string;
-  onChangeMode: Function
+  onChangeMode: Function;
 }
 
-export default function RegisterForm({ redirectTo, onChangeMode }: RegisterFormProps) {
+export default function RegisterForm({
+  redirectTo,
+  onChangeMode,
+}: RegisterFormProps) {
   const navigate = useNavigate();
   const { search } = useLocation();
   const { values, errors, setField, validateField, validateAll } =
@@ -61,14 +68,44 @@ export default function RegisterForm({ redirectTo, onChangeMode }: RegisterFormP
     );
   const [formError, setFormError] = useState("");
 
+  const [userId, setUserId] = useState<string | null>(null);
+  const { mutate: mutateSendOtp, isPending: isPendingSendOtp } =
+    useMutationRequest<
+      AuthSession,
+      {
+        userId: string;
+        type: OtpType;
+      }
+    >({
+      key: ["users/send-otp"],
+      url: (variables) => `users/send-otp/${variables.userId}`,
+      method: "post",
+      options: {
+        onSuccess: () => {
+          navigate(
+            `${VERIFY_OTP}?redirect=${encodeURIComponent(redirectTo)}&userId=${userId}`,
+          );
+        },
+        onError: (error: ApiError) => {
+          setFormError("Không thể gửi email OTP");
+        },
+      },
+    });
+
   const { mutate, isPending } = useMutationRequest({
     key: ["users/register"],
     url: `users/register`,
     method: "post",
     options: {
       onSuccess: (data: AuthSession) => {
-        saveSession(data);
-        navigate(redirectTo);
+        // saveSession(data);
+        // navigate(redirectTo);
+
+        setUserId(data.user.id);
+        mutateSendOtp({
+          userId: data.user.id,
+          type: OtpType.EMAIL,
+        });
       },
       onError: (error: ApiError) => {
         setFormError(error.message ?? "");
@@ -136,9 +173,7 @@ export default function RegisterForm({ redirectTo, onChangeMode }: RegisterFormP
           name="email"
           inputMode="numeric"
           value={values.email}
-          onChange={(v) =>
-            setField("email", v)
-          }
+          onChange={(v) => setField("email", v)}
           onBlur={() => validateField("email")}
           error={errors.email}
         />
@@ -154,7 +189,12 @@ export default function RegisterForm({ redirectTo, onChangeMode }: RegisterFormP
         </p>
       )}
 
-      <Button type="submit" loading={isPending} variant="destructive" className="py-2.5 text-md">
+      <Button
+        type="submit"
+        loading={isPending || isPendingSendOtp}
+        variant="destructive"
+        className="py-2.5 text-md"
+      >
         Tạo tài khoản
       </Button>
 
