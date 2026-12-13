@@ -54,14 +54,10 @@ export default function ViewingAppointmentModal({
     appointment,
 }: ViewingAppointmentModalProps) {
     if (!appointment) return null;
-
     const status = statusConfig[appointment.status];
-
     const seeker = appointment.users_viewing_appointments_seeker_idTousers;
-
     const cancelledBy =
         appointment.users_viewing_appointments_cancelled_byTousers;
-
     const room = appointment.rooms;
 
     const displayValue = (value: string | null | undefined) =>

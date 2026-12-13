@@ -13,12 +13,10 @@ export default function VerifyOtp() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const redirectTo = safeRedirectPath(searchParams.get("redirect"));
-
     const email = searchParams.get("email") || "";
     const phone = searchParams.get("phone") || "";
-
+    const userId = searchParams.get("userId") || "";
     const destination = email || phone;
-
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
     const [countdown, setCountdown] = useState(60);
     const [isLoading, setIsLoading] = useState(false);
@@ -27,7 +25,7 @@ export default function VerifyOtp() {
 
     const { mutate, isPending } = useMutationRequest({
         key: ["users/verify-otp"],
-        url: `users/verify-otp`,
+        url: `users/verify-otp/${userId}`,
         method: "post",
         options: {
             onSuccess: (data: AuthSession) => {
@@ -92,14 +90,16 @@ export default function VerifyOtp() {
 
     const handleVerify = async () => {
         const otpCode = otp.join("");
-
         if (otpCode.length !== 6) return;
-
         try {
             setIsLoading(true);
 
             // TODO: Gọi API verify OTP tại đây
             console.log("OTP:", otpCode);
+            mutate({
+                otp: otpCode,
+                type: "email"
+            })
         } catch (error) {
             console.error(error);
         } finally {
@@ -190,10 +190,10 @@ export default function VerifyOtp() {
                         <button
                             type="button"
                             onClick={handleResend}
-                            disabled={isResending}
+                            disabled={isPending}
                             className="ml-1 font-semibold text-[#e64b2f] hover:text-[#c83d25] disabled:opacity-50"
                         >
-                            {isResending ? "Đang gửi..." : "Gửi lại mã"}
+                            {isPending ? "Đang gửi..." : "Gửi lại mã"}
                         </button>
                     )}
                 </div>

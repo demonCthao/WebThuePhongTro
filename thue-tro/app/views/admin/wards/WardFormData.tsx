@@ -310,7 +310,7 @@ export default function WardModal({
                 type="button"
                 onClick={onClose}
                 disabled={isBusy}
-                className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 px-4 text-sm text-neutral-600 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-10 items-center gap-2 rounded-lg border border-neutral-200 px-4 text-sm transition bg-[#dc3b2f] hover:bg-[#c93227] disabled:opacity-50"
             >
                 <X size={16} />
                 Hủy
@@ -320,7 +320,7 @@ export default function WardModal({
                 type="submit"
                 form="ward-form"
                 disabled={isBusy}
-                className="flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#dc3b2f] px-5 text-sm font-medium text-white transition hover:bg-[#c93227] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-medium text-white transition hover:bg-neutral-50 disabled:opacity-50"
             >
                 <Save size={16} />
 

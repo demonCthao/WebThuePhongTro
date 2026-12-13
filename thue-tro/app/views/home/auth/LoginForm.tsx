@@ -36,6 +36,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   const { values, errors, setField, validateField, validateAll } =
     useForm<LoginValues>({ phone: "", password: "" }, validate);
   const [formError, setFormError] = useState("");
+  const [userId, setUserId] = useState<string | null>(null)
   const { mutate: mutateSendOtp, isPending: isPendingSendOtp } = useMutationRequest<
     AuthSession,
     {
@@ -48,7 +49,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
     method: "post",
     options: {
       onSuccess: () => {
-        navigate(`${VERIFY_OTP}?redirect=${encodeURIComponent(redirectTo)}`);
+        navigate(`${VERIFY_OTP}?redirect=${encodeURIComponent(redirectTo)}&userId=${userId}`);
       },
       onError: (error: ApiError) => {
         console.log("🚀 ~ LoginForm ~ error:", error)
@@ -75,6 +76,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
         //   return;
         // }
 
+        // setUserId(data.user.id)
         // mutateSendOtp({
         //   userId: data.user.id,
         //   type: OtpType.EMAIL,

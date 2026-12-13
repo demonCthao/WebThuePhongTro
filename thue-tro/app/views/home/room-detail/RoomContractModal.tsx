@@ -1,24 +1,24 @@
 import {
-    FileText,
-    Hash,
+    Building2,
     CalendarDays,
-    User,
+    FileText,
     Home,
-    Wallet,
-    MapPin,
-    Phone,
     ShieldCheck,
     StickyNote,
-    Building2,
+    User,
+    Wallet,
 } from "lucide-react";
 
+import Button from "app/components/common/Button";
 import Modal from "app/components/common/Modal";
 import TextField from "app/components/common/TextField";
-import Button from "app/components/common/Button";
 
 import type { Rooms, Users } from "app/types/prisma-models";
 
 import { formatDate } from "app/helper/date";
+import { useMutationRequest } from "app/hooks/useMutation";
+import type { ApiError } from "app/types/api-error";
+import { useNotificationStore } from "app/stores/notification.store";
 
 interface RoomContractModalProps {
     isOpen: boolean;
@@ -33,6 +33,7 @@ export default function RoomContractModal({
     room,
     user,
 }: RoomContractModalProps) {
+    const notification = useNotificationStore();
     if (!room || !user) return null;
 
     const displayValue = (value: string | number | null | undefined) => {
@@ -63,18 +64,53 @@ export default function RoomContractModal({
 
     const sectionTitle =
         "flex items-center gap-2 text-sm font-semibold text-neutral-800";
-
     const sectionIcon = "text-[#ff5722]";
-
     const readOnlyClass = "pointer-events-none";
 
+    const { mutate, isPending } = useMutationRequest({
+        key: ["users/send-contract"],
+        url: `users/${room.id}/send-contract`,
+        method: "post",
+        options: {
+            onSuccess: () => {
+                notification.updateState({
+                    message: "Gửi hợp đồng thành công",
+                    type: "success",
+                    open: true,
+                });
+                onClose()
+            },
+            onError: (error: ApiError) => {
+                notification.updateState({
+                    message: "Gửi hợp đồng thất bại",
+                    type: "error",
+                    open: true,
+                });
+            },
+        },
+    });
+
+    const sendContract = () => {
+        mutate()
+    };
+
     const footer = (
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-3">
+            <Button
+                type="button"
+                variant="default"
+                onClick={sendContract}
+                className="w-auto border-neutral-200"
+                disabled={isPending}
+            >
+                Đăng ký thuê phòng
+            </Button>
             <Button
                 type="button"
                 variant="outline"
                 onClick={onClose}
                 className="w-auto border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
+                disabled={isPending}
             >
                 Đóng
             </Button>
