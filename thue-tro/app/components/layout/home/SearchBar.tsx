@@ -1,5 +1,5 @@
 import { useLocationStore } from "app/stores/location.store";
-import { MapPin, Filter } from "lucide-react";
+import { MapPin, Filter, X } from "lucide-react";
 
 interface SearchBarProps {
   onFilterClick?: () => void;
@@ -12,8 +12,14 @@ export default function SearchBar({
   onFilterPlaceClick,
   onFilterProvince,
 }: SearchBarProps) {
-  const { location } = useLocationStore();
-  console.log("🚀 ~ SearchBar ~ location:", location)
+  const { location, setLocation } = useLocationStore();
+  const locationValue = [location?.wardFullName, location?.provinceFullName]
+    .filter(Boolean)
+    .join(", ");
+
+  const onClearLocation = () => {
+    setLocation(null);
+  };
 
   return (
     <div className="flex items-center gap-1.5">
@@ -22,15 +28,31 @@ export default function SearchBar({
         onClick={onFilterPlaceClick}
       >
         <MapPin size={16} />
-        <input
-          type="text"
-          placeholder="Tìm theo khu vực"
-          className="min-w-0 flex-1 bg-transparent text-neutral-900 outline-none placeholder:text-neutral-500"
-          onClick={onFilterProvince}
-          value={[location?.wardFullName, location?.provinceFullName]
-            .filter(Boolean)
-            .join(", ")}
-        />
+        <div className="flex min-w-0 flex-1 items-center">
+          <input
+            type="text"
+            placeholder="Tìm theo khu vực"
+            className="min-w-0 flex-1 bg-transparent text-neutral-900 outline-none placeholder:text-neutral-500 cursor-pointer"
+            onClick={onFilterProvince}
+            value={locationValue}
+            readOnly
+          />
+
+          {locationValue && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                // Xóa khu vực
+                onClearLocation();
+              }}
+              className="ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+              aria-label="Xóa khu vực"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
       </label>
       <button
         type="button"

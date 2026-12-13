@@ -88,7 +88,7 @@ export default function Header() {
         onClose={() => setOpen(false)}
         value={region}
         onChange={(v) => {
-          navigate(`${LIST_ROOMS_ROUTE}?province=${v.province?.code}&ward=${v.ward?.code}`)
+          navigate(`${LIST_ROOMS_ROUTE}?province=${v.province?.code}&ward=${v.ward?.code || ""}`)
           console.log("🚀 ~ Header ~ LIST_ROOMS_ROUTE:", LIST_ROOMS_ROUTE)
           setRegion(v); // để dialog tick đúng dòng đã chọn
           setLocationFromRegion(v); // lưu full_name vào store

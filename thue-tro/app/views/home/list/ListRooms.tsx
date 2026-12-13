@@ -18,7 +18,7 @@ export default function ListRooms() {
     const maxPrice = searchParams.get("maxPrice")?? "0";
     const minPrice = searchParams.get("minPrice")?? "0"
     const province = searchParams.get("province");
-    const ward = searchParams.get("ward");
+    const ward = searchParams.get("ward") || "";
     const areaM2 = searchParams.get("areaM2");
 
     const { data, isLoading } = useFetch<DataList<Rooms>>({

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import type { UseMutationOptions } from "@tanstack/react-query";
 import { api } from "app/configs/ky-config";
+import { STORAGE_KEY } from "app/helper/auth-storage";
 import { ApiError, type ApiErrorData, type ApiResponse } from "app/types/api-error";
 import { HTTPError } from "ky";
 
@@ -12,7 +13,12 @@ const API_URL = import.meta.env.VITE_API_URL as string;
 
 const getToken = (): string | undefined => {
   try {
-    return JSON.parse(localStorage.getItem("jwt") || "{}")?.access_token;
+    const jwt = localStorage.getItem(STORAGE_KEY);
+    if (jwt) {
+      return JSON.parse(jwt)?.access_token;
+    }
+
+    return ""
   } catch {
     return undefined;
   }

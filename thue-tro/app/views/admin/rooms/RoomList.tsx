@@ -15,6 +15,10 @@ import { useMemo, useState } from "react";
 import RoomModal, { type RoomFormData } from "./RoomModal";
 import type { Option } from "app/data/mock";
 
+export interface WardOption extends Option {
+    province_id: number;
+}
+
 export default function RoomList() {
     const [isOpenModal, setIsOpenModal] = useState<boolean>(false);
     const [filters, setFilters] = useState({
@@ -32,7 +36,7 @@ export default function RoomList() {
     });
 
     const { data: dataWards } = useFetch<DataList<Wards>>({
-        url: "/wards",
+        url: "/wards/all",
         key: ["wards"],
     });
 
@@ -55,14 +59,16 @@ export default function RoomList() {
         [dataProvinces],
     );
 
-    const wardOptions: Option[] = useMemo(
+    const wardOptions: WardOption[] = useMemo(
         () =>
-            (dataWards?.list ?? []).map((province) => ({
-                value: String(province.id),
-                label: `${province.full_name} (${province.code})`,
+            (dataWards?.list ?? []).map((ward) => ({
+                value: String(ward.id),
+                label: `${ward.full_name}`,
+                province_id: ward.province_id
             })),
         [dataWards],
     );
+    console.log("🚀 ~ RoomList ~ wardOptions:", wardOptions)
 
     const categoriesOptions: Option[] = useMemo(
         () =>

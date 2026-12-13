@@ -7,7 +7,7 @@ const img = (seed: string, w = 600, h = 400) => `https://picsum.photos/seed/${se
 
 export const PROVINCE_OPTIONS: LinkItem[] = [
   { label: "Hồ Chí Minh", to: `${LIST_ROOMS_ROUTE}?minPrice=0&page=1&province=79` },
-  { label: "Hà Nội", to: `${LIST_ROOMS_ROUTE}?minPrice=0&page=1&province=01`},
+  { label: "Hà Nội", to: `${LIST_ROOMS_ROUTE}?minPrice=0&page=1&province=01` },
   { label: "Đà Nẵng", to: `${LIST_ROOMS_ROUTE}?minPrice=0&page=1&province=48` },
   { label: "Huế", to: `${LIST_ROOMS_ROUTE}?minPrice=0&page=1&province=46` },
 ];
@@ -288,9 +288,10 @@ export function getListingDetail(id: string): ListingDetail {
   return { ...DETAIL, id, code: `#${id}` };
 }
 
-export interface Option {
+export interface Option<T = Record<string, never>> {
   value: string;
   label: string;
+  meta?: T;
 }
 
 export interface Category extends Option {

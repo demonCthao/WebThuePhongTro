@@ -21,11 +21,13 @@ import {
 
 import {
     useEffect,
+    useMemo,
     useRef,
     useState,
     type ChangeEvent,
     type FormEvent,
 } from "react";
+import type { WardOption } from "./RoomList";
 
 // ==========================================
 
@@ -105,7 +107,7 @@ interface RoomModalProps {
     onClose: () => void;
     categories: Option[];
     provinces: Option[];
-    wards: Option[];
+    wards: WardOption[];
     amenities: Option[];
     initialData?: RoomInitialData | null;
     refetch: () => Promise<unknown> | unknown;
@@ -185,21 +187,13 @@ const toOptionalNumber = (value: string): number | null => {
 
 const generateSlug = (value: string): string => {
     return value
-
         .normalize("NFD")
-
         .replace(/[\u0300-\u036f]/g, "")
-
         .replace(/đ/g, "d")
-
         .replace(/Đ/g, "d")
-
         .toLowerCase()
-
         .trim()
-
         .replace(/[^a-z0-9]+/g, "-")
-
         .replace(/^-+|-+$/g, "");
 };
 
@@ -213,25 +207,17 @@ const getOptionLabel = (options: Option[], value: string): string => {
 
 const buildFullAddress = (
     street: string,
-
     wardId: string,
-
     provinceId: string,
-
     wards: Option[],
-
     provinces: Option[],
 ): string => {
     return [
         street.trim(),
-
         getOptionLabel(wards, wardId),
-
         getOptionLabel(provinces, provinceId),
     ]
-
         .filter(Boolean)
-
         .join(", ");
 };
 
@@ -239,75 +225,41 @@ const buildFullAddress = (
 
 const getInitialForm = (data?: RoomInitialData | null): RoomFormData => ({
     ...initialForm,
-
     id: toInputValue(data?.id) || null,
-
     category_id: toInputValue(data?.category_id),
-
     title: data?.title ?? "",
-
     slug: data?.slug ?? "",
-
     description: data?.description ?? "",
-
     price_monthly: toInputValue(data?.price_monthly),
-
     deposit: toInputValue(data?.deposit),
-
     electricity_price: toInputValue(data?.electricity_price),
-
     water_price: toInputValue(data?.water_price),
-
     area_m2: toInputValue(data?.area_m2),
-
     max_people: toInputValue(data?.max_people),
-
     floor_no: toInputValue(data?.floor_no),
-
     available_from: data?.available_from?.slice(0, 10) ?? "",
-
     province_id: toInputValue(data?.province_id),
-
     ward_id: toInputValue(data?.ward_id),
-
     street_address: data?.street_address ?? "",
-
     full_address: data?.full_address ?? "",
-
     latitude: toInputValue(data?.latitude),
-
     longitude: toInputValue(data?.longitude),
-
     contact_name: data?.contact_name ?? "",
-
     contact_phone: data?.contact_phone ?? "",
-
     zalo_phone: data?.zalo_phone ?? "",
-
     zalo_url: data?.zalo_url ?? "",
-
     amenity_ids: data?.amenity_ids ?? [],
-
     room_media:
         data?.room_media
-
             ?.slice()
-
             .sort((a, b) => a.sort_order - b.sort_order)
-
             .map((item) => ({
                 id: item.id,
-
                 url: item.url ?? "",
-
                 thumb_url: item.thumb_url ?? "",
-
                 sort_order: item.sort_order ?? 0,
-
                 is_cover: Boolean(item.is_cover),
-
                 file: undefined,
-
                 preview_url: "",
             })) ?? [],
 });
@@ -320,19 +272,12 @@ const getInitialForm = (data?: RoomInitialData | null): RoomFormData => ({
 
 export default function RoomModal({
     open,
-
     onClose,
-
     categories,
-
     provinces,
-
     wards,
-
     amenities,
-
     initialData,
-
     refetch,
 }: RoomModalProps) {
     const notification = useNotificationStore();
@@ -375,6 +320,14 @@ export default function RoomModal({
             },
         },
     });
+
+    const filteredWards = useMemo(
+    () =>
+        wards.filter(
+            (ward) => ward.province_id === Number(form.province_id)
+        ),
+    [wards, form.province_id],
+);
 
     // ==========================================
 
@@ -1277,29 +1230,21 @@ export default function RoomModal({
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <SelectField
                             label="Tỉnh / Thành phố"
-
                             value={form.province_id}
-
                             options={provinces}
-
                             placeholder="Chọn tỉnh / thành phố"
-
                             onChange={handleProvinceChange}
                         />
 
                         <SelectField
                             label="Phường / Xã"
-
                             value={form.ward_id}
-
-                            options={wards}
-
+                            options={filteredWards}
                             placeholder={
                                 form.province_id
                                     ? "Chọn phường / xã"
                                     : "Vui lòng chọn tỉnh trước"
                             }
-
                             onChange={handleWardChange}
                         />
 
@@ -1324,11 +1269,8 @@ export default function RoomModal({
 
                             <textarea
                                 value={form.full_address}
-
                                 readOnly
-
                                 rows={2}
-
                                 className="w-full resize-none rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-600 outline-none"
                             />
 
@@ -1340,17 +1282,11 @@ export default function RoomModal({
 
                         <TextField
                             label="Vĩ độ (Latitude)"
-
                             type="number"
-
                             step="any"
-
                             min={-90}
-
                             max={90}
-
                             value={form.latitude}
-
                             onChange={(value) =>
                                 handleChange("latitude", value)
                             }
@@ -1358,17 +1294,11 @@ export default function RoomModal({
 
                         <TextField
                             label="Kinh độ (Longitude)"
-
                             type="number"
-
                             step="any"
-
                             min={-180}
-
                             max={180}
-
                             value={form.longitude}
-
                             onChange={(value) =>
                                 handleChange("longitude", value)
                             }
@@ -1415,7 +1345,6 @@ export default function RoomModal({
                                         onChange={(e) =>
                                             handleAmenityChange(
                                                 id,
-
                                                 e.target.checked,
                                             )
                                         }
@@ -1471,13 +1400,9 @@ export default function RoomModal({
 
                             <input
                                 type="file"
-
                                 accept="image/jpeg,image/png,image/webp"
-
                                 multiple
-
                                 className="hidden"
-
                                 onChange={handleSelectImages}
                             />
                         </label>
@@ -1489,10 +1414,8 @@ export default function RoomModal({
                                         media.preview_url ??
                                         `${media.url}-${index}`
                                     }
-
                                     className={cn(
                                         "group relative overflow-hidden rounded-xl border transition",
-
                                         media.is_cover
                                             ? "border-[#dc3b2f] ring-1 ring-[#dc3b2f]"
                                             : "border-neutral-200",
@@ -1510,9 +1433,7 @@ export default function RoomModal({
                                                               media.url,
                                                       )
                                             }
-
                                             alt={`Ảnh phòng ${index + 1}`}
-
                                             className="size-full object-cover"
                                         />
                                     </div>
@@ -1545,9 +1466,7 @@ export default function RoomModal({
                                             <div className="flex items-center gap-1">
                                                 <button
                                                     type="button"
-
                                                     disabled={index === 0}
-
                                                     onClick={() =>
                                                         handleMoveMedia(
                                                             index,
@@ -1555,9 +1474,7 @@ export default function RoomModal({
                                                             "up",
                                                         )
                                                     }
-
                                                     title="Di chuyển lên"
-
                                                     className="rounded-md border border-neutral-200 p-1.5 text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"
                                                 >
                                                     <ArrowUp size={14} />
@@ -1565,13 +1482,11 @@ export default function RoomModal({
 
                                                 <button
                                                     type="button"
-
                                                     disabled={
                                                         index ===
                                                         form.room_media.length -
                                                             1
                                                     }
-
                                                     onClick={() =>
                                                         handleMoveMedia(
                                                             index,
@@ -1579,9 +1494,7 @@ export default function RoomModal({
                                                             "down",
                                                         )
                                                     }
-
                                                     title="Di chuyển xuống"
-
                                                     className="rounded-md border border-neutral-200 p-1.5 text-neutral-500 hover:bg-neutral-50 disabled:opacity-30"
                                                 >
                                                     <ArrowDown size={14} />
