@@ -189,6 +189,7 @@ export default function RoomList() {
                         getRowId={(ward) => ward.id}
                         onPageSizeChange={onPageSizeChange}
                         onPageChange={onChangePage}
+                        currentPage={filters.pageIndex}
                     />
                 )}
             </main>
