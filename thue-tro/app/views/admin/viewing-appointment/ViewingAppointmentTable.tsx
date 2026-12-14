@@ -101,21 +101,6 @@ export const viewingAppointmentsColumns: DynamicColumn<ViewingAppointments>[] = 
         ),
     },
     {
-        key: "status",
-        title: "Trạng thái",
-        render: (appointment) => {
-            const status = statusConfig[appointment.status];
-
-            return (
-                <span
-                    className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium ${status.className}`}
-                >
-                    {status.label}
-                </span>
-            );
-        },
-    },
-    {
         key: "cancel_reason",
         title: "Thông tin hủy",
         render: (appointment) => (
