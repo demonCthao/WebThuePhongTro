@@ -460,7 +460,7 @@ export default function AdsModal({
                 type="submit"
                 form="ads-form"
                 disabled={isBusy}
-                className="flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-medium text-white transition hover:bg-neutral-50 disabled:opacity-50"
+                className="flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-medium text-white transition  disabled:opacity-50"
             >
                 <Save size={16} />
 

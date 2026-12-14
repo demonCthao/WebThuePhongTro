@@ -126,7 +126,7 @@ export default function Sidebar({ onLogout }: SidebarProps) {
                 <Link
                     to="/"
                     title={isCollapsed ? "Về trang chủ" : undefined}
-                    className="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-neutral-600 transition hover:bg-neutral-50 hover:text-[#f4511e]"
+                    className="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-neutral-600 transition  hover:text-[#f4511e]"
                 >
                     <Home size={19} className="shrink-0" />
                     {!isCollapsed && <span>Về trang chủ</span>}

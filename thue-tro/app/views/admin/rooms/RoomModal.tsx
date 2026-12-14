@@ -943,7 +943,7 @@ export default function RoomModal({
                 type="submit"
                 form="room-form"
                 disabled={isPending}
-                className="flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-medium text-white transition hover:bg-neutral-50 disabled:opacity-50"
+                className="flex h-10 items-center gap-2 rounded-lg px-5 text-sm font-medium text-white transition  disabled:opacity-50"
             >
                 <Save size={16} />
 
@@ -1367,7 +1367,7 @@ export default function RoomModal({
                             </p>
                         </div>
 
-                        <label className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-3 text-xs font-medium text-neutral-600 transition hover:bg-neutral-50">
+                        <label className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-3 text-xs font-medium text-neutral-600 transition ">
                             <Upload size={15} />
                             Upload ảnh
                             <input

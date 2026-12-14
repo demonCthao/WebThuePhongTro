@@ -154,7 +154,7 @@ export default function BookingModal({
                         type="button"
                         onClick={onClose}
                         disabled={isPending}
-                        className="h-10 rounded-lg border border-neutral-300 px-5 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="h-10 rounded-lg border border-neutral-300 px-5 text-sm font-medium text-neutral-700 transition  disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         Hủy
                     </button>
