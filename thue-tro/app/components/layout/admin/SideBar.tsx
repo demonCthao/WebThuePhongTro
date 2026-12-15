@@ -41,11 +41,11 @@ const menuItems = [
         path: "/admin/bai-dang",
         icon: BookOpenText,
     },
-    {
-        label: "Blog",
-        path: "/admin/blog",
-        icon: FileSpreadsheet,
-    },
+    // {
+    //     label: "Blog",
+    //     path: "/admin/blog",
+    //     icon: FileSpreadsheet,
+    // },
     {
         label: "Quảng cáo",
         path: "/admin/ads",
@@ -109,7 +109,7 @@ export default function Sidebar({ onLogout }: SidebarProps) {
                             title={isCollapsed ? item.label : undefined}
                             className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-all ${
                                 isActive
-                                    ? "bg-[#fff1ed] font-medium text-[#dc3b2f]"
+                                    ? "bg-[#ffddd2] font-medium text-[#dc3b2f]"
                                     : "text-neutral-600 hover:bg-neutral-50 hover:text-[#f4511e]"
                             }`}
                         >

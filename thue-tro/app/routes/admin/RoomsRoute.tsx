@@ -4,6 +4,6 @@ export function meta() {
     return [{ title: "Danh sách phòng trọ" }];
 }
 
-export default function c() {
+export default function RoomsRoute() {
     return <RoomList />;
 }

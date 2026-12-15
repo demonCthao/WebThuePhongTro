@@ -1,4 +1,4 @@
-import { DynamicTable } from "app/components/common/DynamicTable";
+import { DynamicTable, type TableAction } from "app/components/common/DynamicTable";
 import Loading from "app/components/common/Loading";
 import { useFetch } from "app/hooks/useFetch";
 import type { DataList } from "app/models/home/response.model";
@@ -14,21 +14,30 @@ import Button from "app/components/common/Button";
 import { useMemo, useState } from "react";
 import RoomModal, { type RoomFormData } from "./RoomModal";
 import type { Option } from "app/data/mock";
+import DeleteConfirmModal from "app/components/layout/admin/DeleteConfirmModal";
+import { useMutationRequest } from "app/hooks/useMutation";
+import { useNotificationStore } from "app/stores/notification.store";
 
 export interface WardOption extends Option {
     province_id: number;
 }
 
 export default function RoomList() {
+    const notification = useNotificationStore();
     const [isOpenModal, setIsOpenModal] = useState<boolean>(false);
+    const [isModalDeleteOpen, setIsModalDeleteOpen] = useState(false);
     const [filters, setFilters] = useState({
         pageIndex: 1,
         pageSize: 10,
-    })
+    });
     const [rooms, setRooms] = useState<RoomFormData | null>(null);
     const { data, isLoading, refetch } = useFetch<DataList<Rooms>>({
         url: `/rooms?pageIndex=${filters.pageIndex}&pageSize=${filters.pageSize}`,
-        key: ["rooms/all", filters.pageIndex.toString(), filters.pageSize.toString()],
+        key: [
+            "rooms/all",
+            filters.pageIndex.toString(),
+            filters.pageSize.toString(),
+        ],
     });
     const { data: dataProvinces } = useFetch<DataList<Provinces>>({
         url: "/provinces/all",
@@ -50,6 +59,32 @@ export default function RoomList() {
         key: ["/amenities/all"],
     });
 
+      const { mutate, isPending } = useMutationRequest({
+            key: ["rooms-delete"],
+            url: `wards/${rooms?.id}`,
+            method: "delete",
+            options: {
+                onSuccess: async () => {
+                    notification.updateState({
+                        message: "Xóa bài đăng thành công",
+                        type: "success",
+                        open: true,
+                    });
+    
+                    await refetch();
+                    onCloseForm();
+                },
+    
+                onError: () => {
+                    notification.updateState({
+                        message: "Xóa bài đăng thất bại",
+                        type: "error",
+                        open: true,
+                    });
+                },
+            },
+        });
+
     const provinceOptions: Option[] = useMemo(
         () =>
             (dataProvinces?.list ?? []).map((province) => ({
@@ -64,11 +99,10 @@ export default function RoomList() {
             (dataWards?.list ?? []).map((ward) => ({
                 value: String(ward.id),
                 label: `${ward.full_name}`,
-                province_id: ward.province_id
+                province_id: ward.province_id,
             })),
         [dataWards],
     );
-    console.log("🚀 ~ RoomList ~ wardOptions:", wardOptions)
 
     const categoriesOptions: Option[] = useMemo(
         () =>
@@ -151,9 +185,14 @@ export default function RoomList() {
         };
     };
 
-    const handleChoose = (room: Rooms) => {
-        console.log("🚀 ~ handleChoose ~ room:", mapRoomToFormData(room));
+    const handleChoose = (room: Rooms, type: TableAction) => {
         setRooms(mapRoomToFormData(room));
+
+        if (type === "delete") {
+            setIsModalDeleteOpen(true);
+            return;
+        }
+        
         setIsOpenModal(true);
     };
 
@@ -164,6 +203,7 @@ export default function RoomList() {
     const onCloseForm = () => {
         setIsOpenModal(false);
         setRooms(null);
+        setIsModalDeleteOpen(false);
     };
     mapRoomToFormData;
 
@@ -209,6 +249,15 @@ export default function RoomList() {
                 amenities={amenitiesOptions}
                 initialData={rooms}
                 refetch={refetch}
+            />
+
+            <DeleteConfirmModal
+                open={isModalDeleteOpen}
+                onClose={onCloseForm}
+                onConfirm={() => mutate()}
+                description="Bạn có chắc chắn muốn xóa bài đăng này không?"
+                itemName={rooms?.title}
+                loading={isPending}
             />
         </div>
     );
