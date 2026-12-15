@@ -65,6 +65,15 @@ export const roomsColumns: DynamicColumn<Rooms>[] = [
                         <p className="mt-1 text-xs text-gray-500">
                             ID: #{room.id}
                         </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                            Tên người liên hệ: {room.contact_name}
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                            Điện thoại liên hệ: {room.contact_phone}
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                            Email: {room.contact_email}
+                        </p>
                     </div>
                 </div>
             );

@@ -347,6 +347,7 @@ export interface Rooms {
   longitude: string | null;
   contact_name: string;
   contact_phone: string;
+  contact_email: string;
   zalo_phone: string | null;
   zalo_url: string | null;
   status: RoomsStatus;

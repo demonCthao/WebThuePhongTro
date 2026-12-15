@@ -164,6 +164,7 @@ export default function RoomList() {
 
             contact_name: room.contact_name,
             contact_phone: room.contact_phone,
+            contact_email: room.contact_email,
             zalo_phone: room.zalo_phone ?? "",
             zalo_url: room.zalo_url ?? "",
 

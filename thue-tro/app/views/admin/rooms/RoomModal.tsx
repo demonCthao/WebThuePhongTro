@@ -2,7 +2,6 @@ import Button from "app/components/common/Button";
 import Modal from "app/components/common/Modal";
 import SelectField from "app/components/common/SelectField";
 import TextField from "app/components/common/TextField";
-import { api } from "app/configs/ky-config";
 import type { Option } from "app/data/mock";
 import { cn } from "app/helper/cn";
 import { useMutationRequest } from "app/hooks/useMutation";
@@ -19,6 +18,7 @@ import {
     X,
 } from "lucide-react";
 
+import { isValidEmail } from "app/helper/validators";
 import {
     useEffect,
     useMemo,
@@ -68,6 +68,7 @@ export interface RoomFormData {
     longitude: string;
     contact_name: string;
     contact_phone: string;
+    contact_email: string;
     zalo_phone: string;
     zalo_url: string;
     amenity_ids: number[];
@@ -96,6 +97,7 @@ export interface RoomInitialData {
     longitude?: string | number | null;
     contact_name?: string | null;
     contact_phone?: string | null;
+    contact_email?: string | null;
     zalo_phone?: string | null;
     zalo_url?: string | null;
     amenity_ids?: number[];
@@ -141,6 +143,7 @@ const initialForm: RoomFormData = {
     longitude: "",
     contact_name: "",
     contact_phone: "",
+    contact_email: "",
     zalo_phone: "",
     zalo_url: "",
     amenity_ids: [],
@@ -246,6 +249,7 @@ const getInitialForm = (data?: RoomInitialData | null): RoomFormData => ({
     longitude: toInputValue(data?.longitude),
     contact_name: data?.contact_name ?? "",
     contact_phone: data?.contact_phone ?? "",
+    contact_email: data?.contact_email?? "",
     zalo_phone: data?.zalo_phone ?? "",
     zalo_url: data?.zalo_url ?? "",
     amenity_ids: data?.amenity_ids ?? [],
@@ -784,6 +788,12 @@ export default function RoomModal({
             return false;
         }
 
+        if (!isValidEmail(form.contact_email.trim())) {
+            setFormError("Vui lòng nhập đúng định dạng email.");
+
+            return false;
+        }
+
         if (
             form.zalo_phone.trim() &&
             !/^\d{10}$/.test(form.zalo_phone.trim())
@@ -856,6 +866,7 @@ export default function RoomModal({
                 longitude: toOptionalNumber(form.longitude),
                 contact_name: form.contact_name.trim(),
                 contact_phone: form.contact_phone.trim(),
+                contact_email: form.contact_email.trim(),
                 zalo_phone: form.zalo_phone.trim() || null,
                 zalo_url: form.zalo_url.trim() || null,
             };
@@ -1564,6 +1575,16 @@ export default function RoomModal({
                             maxLength={10}
                             onChange={(value) =>
                                 handleChange("contact_phone", value)
+                            }
+                        />
+
+                        <TextField
+                            label="Email liên hệ"
+                            value={form.contact_email}
+                            required
+                            maxLength={50}
+                            onChange={(value) =>
+                                handleChange("contact_email", value)
                             }
                         />
 
