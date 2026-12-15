@@ -1,5 +1,6 @@
 import { useLocationStore } from "app/stores/location.store";
 import { MapPin, Filter, X } from "lucide-react";
+import { useNavigate } from "react-router";
 
 interface SearchBarProps {
   onFilterClick?: () => void;
@@ -12,6 +13,7 @@ export default function SearchBar({
   onFilterPlaceClick,
   onFilterProvince,
 }: SearchBarProps) {
+  const navigate = useNavigate();
   const { location, setLocation } = useLocationStore();
   const locationValue = [location?.wardFullName, location?.provinceFullName]
     .filter(Boolean)
@@ -19,6 +21,7 @@ export default function SearchBar({
 
   const onClearLocation = () => {
     setLocation(null);
+    navigate("");
   };
 
   return (

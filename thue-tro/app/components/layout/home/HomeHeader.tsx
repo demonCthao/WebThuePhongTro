@@ -39,7 +39,6 @@ export default function Header() {
   const navigate = useNavigate();
   const [filterOpen, setFilterOpen] = useState(false);
   const [open, setOpen] = useState(false);
-  const [provinceSelected, setProvinceSelected] = useState<string[]>([]);
   const setLocationFromRegion = useLocationStore(
     (s) => s.setLocationFromRegion,
   );
@@ -89,7 +88,6 @@ export default function Header() {
         value={region}
         onChange={(v) => {
           navigate(`${LIST_ROOMS_ROUTE}?province=${v.province?.code}&ward=${v.ward?.code || ""}`)
-          console.log("🚀 ~ Header ~ LIST_ROOMS_ROUTE:", LIST_ROOMS_ROUTE)
           setRegion(v); // để dialog tick đúng dòng đã chọn
           setLocationFromRegion(v); // lưu full_name vào store
         }}

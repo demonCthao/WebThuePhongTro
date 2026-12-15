@@ -22,7 +22,7 @@ function PageButton({ active, className, ...props }: PageButtonProps) {
       className={cn(
         baseClass,
         active ? "bg-[#ff5722] font-medium text-white" : "hover:bg-neutral-50",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
         className
       )}
       {...props}
