@@ -7,14 +7,20 @@ import { formatVnd } from "app/helper/price";
 import { useMutationRequest } from "app/hooks/useMutation";
 import { useNotificationStore } from "app/stores/notification.store";
 import type { Rooms } from "app/types/prisma-models";
-import { Camera, MapPin } from "lucide-react";
+import { Camera, MapPin, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 
 interface ListingRowCardProps {
     room: Rooms;
+    isLike?: boolean;
+    onDelete?: Function
 }
 
-export default function ListingGridCard({ room }: ListingRowCardProps) {
+export default function ListingGridCard({
+    room,
+    isLike = false,
+    onDelete = () => {},
+}: ListingRowCardProps) {
     const notification = useNotificationStore();
     const authenSession = getSession();
     const {
@@ -104,14 +110,18 @@ export default function ListingGridCard({ room }: ListingRowCardProps) {
                         {formatDate(created_at, "datetime")}
                     </span>
 
-                    <FavoriteButton
-                        onToggle={() =>
-                            mutate({
-                                user_id: Number(authenSession?.user?.id),
-                                room_id: Number(id),
-                            })
-                        }
-                    />
+                    {isLike ? (
+                        <Trash2 className="cursor-pointer hover:opacity-50 opacity-70" onClick={() => onDelete()} />
+                    ) : (
+                        <FavoriteButton
+                            onToggle={() =>
+                                mutate({
+                                    user_id: Number(authenSession?.user?.id),
+                                    room_id: Number(id),
+                                })
+                            }
+                        />
+                    )}
                 </div>
             </div>
         </Card>

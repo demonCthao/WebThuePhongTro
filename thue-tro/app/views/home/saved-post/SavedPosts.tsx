@@ -5,13 +5,23 @@ import { ArrowRight, ClipboardClock, Heart, Plus } from "lucide-react";
 import { Link } from "react-router";
 import ListingGridCard from "./ListingGridCard";
 import type {
+    RoomLike,
     RoomLikeList,
     ViewingAppointments,
 } from "app/types/prisma-models";
 import ViewingAppointmentCard from "./ViewingAppointmentCard";
+import { useState } from "react";
+import DeleteConfirmModal from "app/components/layout/admin/DeleteConfirmModal";
+import { useNotificationStore } from "app/stores/notification.store";
+import { useMutationRequest } from "app/hooks/useMutation";
 
 export default function SavedPosts() {
+    const notification = useNotificationStore();
     const authenSession = getSession();
+    const [isDeleteRoomLike, setIsDeleteRoomLike] = useState(false);
+    const [isDeleteviewingAppointment, setIsDeleteViewingAppointment] = useState(false);
+    const [roomLike, setRoomLike] = useState<RoomLike | undefined>(undefined);
+    const [viewingAppointment, setViewingAppointment] = useState<ViewingAppointments| undefined>(undefined)
 
     // Thay bằng danh sách phòng đã lưu từ API của bạn
     const { data, isLoading, error, refetch } = useFetch<RoomLikeList>({
@@ -19,13 +29,91 @@ export default function SavedPosts() {
         key: ["/get-rooms-likes-by-user", authenSession?.user?.id ?? ""],
     });
 
-    const { data: dataViewingAppointment } = useFetch<ViewingAppointments[]>({
+    const { data: dataViewingAppointment, refetch: refetchViewingAppointment } = useFetch<ViewingAppointments[]>({
         url: "viewing-appointments/get-viewing-appointment",
         key: ["get-viewing-appointment", authenSession?.user?.id ?? ""],
     });
 
+    const { mutate, isPending } = useMutationRequest({
+        key: ["room-likes-delete"],
+        url: `room-likes/${authenSession?.user?.id}/${roomLike?.room_id}`,
+        method: "delete",
+        options: {
+            onSuccess: async () => {
+                notification.updateState({
+                    message: "Xóa thành công",
+                    type: "success",
+                    open: true,
+                });
+
+                await refetch();
+                onCloseDeleteRoomLike();
+            },
+
+            onError: () => {
+                notification.updateState({
+                    message: "Xóa thất bại",
+                    type: "error",
+                    open: true,
+                });
+            },
+        },
+    });
+
+    const { mutate: mutateViewingAppointment, isPending: isPendingViewingAppointment } = useMutationRequest({
+        key: ["viewing-appointments-delete"],
+        url: `viewing-appointments/${viewingAppointment?.id}`,
+        method: "delete",
+        options: {
+            onSuccess: async () => {
+                notification.updateState({
+                    message: "Xóa thành công",
+                    type: "success",
+                    open: true,
+                });
+
+                await refetchViewingAppointment();
+                onCloseDeleteViewingAppointment();
+            },
+
+            onError: () => {
+                notification.updateState({
+                    message: "Xóa thất bại",
+                    type: "error",
+                    open: true,
+                });
+            },
+        },
+    });
+
     if (isLoading) {
         <Loading />;
+    }
+
+    const onCloseDeleteRoomLike = () => {
+        setIsDeleteRoomLike(false);
+    };
+
+    const onCloseDeleteViewingAppointment = () => {
+        setIsDeleteViewingAppointment(false);
+    };
+
+    const onConfirmDeleteRoomLike = () => {
+        mutate()
+    };
+
+    const onConfirmDeleteViewingAppointment = () => {
+        mutateViewingAppointment()
+    };
+
+    const onChooseRoomLike = (room: RoomLike) => {
+        setRoomLike(room)
+        setIsDeleteRoomLike(true);
+    }
+
+    const onChooseViewingAppointment = (viewingAppointment: ViewingAppointments) => {
+        setViewingAppointment(viewingAppointment)
+        setIsDeleteViewingAppointment(true);
     }
 
     return (
@@ -60,7 +148,7 @@ export default function SavedPosts() {
             {(data ?? [])?.length > 0 ? (
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 lg:grid-cols-4 px-5">
                     {(data ?? []).map((item) => (
-                        <ListingGridCard key={item.room_id} room={item.rooms} />
+                        <ListingGridCard key={item.room_id} room={item.rooms} isLike onDelete={() => onChooseRoomLike(item)} />
                     ))}
                 </div>
             ) : (
@@ -104,6 +192,24 @@ export default function SavedPosts() {
                 </div>
             )}
 
+            <DeleteConfirmModal
+                open={isDeleteRoomLike}
+                onClose={onCloseDeleteRoomLike}
+                onConfirm={onConfirmDeleteRoomLike}
+                description="Bạn có chắc chắn muốn xoá phòng này không?"
+                itemName={roomLike?.rooms?.title}
+                loading={isPending}
+            />
+
+            <DeleteConfirmModal
+                open={isDeleteviewingAppointment}
+                onClose={onCloseDeleteViewingAppointment}
+                onConfirm={onConfirmDeleteViewingAppointment}
+                description="Bạn có chắc chắn muốn xoá lịch hẹn này không?"
+                itemName={viewingAppointment?.rooms?.title}
+                loading={isPendingViewingAppointment}
+            />
+
             {/* HEADER */}
             {(dataViewingAppointment ?? [])?.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -129,11 +235,12 @@ export default function SavedPosts() {
 
             {/* LIST */}
             {(dataViewingAppointment ?? [])?.length > 0 ? (
-                <div className="grid grid-cols-2 px-5">
+                <div className="grid grid-cols-3 px-5 gap-3">
                     {(dataViewingAppointment ?? []).map((item) => (
                         <ViewingAppointmentCard
                             key={item.id}
                             appointment={item}
+                            onChooseDelete={() => onChooseViewingAppointment(item)}
                         />
                     ))}
                 </div>

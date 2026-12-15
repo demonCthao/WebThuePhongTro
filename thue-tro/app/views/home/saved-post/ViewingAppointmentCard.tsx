@@ -3,11 +3,12 @@ import Image from "app/components/common/Image";
 import { formatDate } from "app/helper/date";
 import { formatVnd } from "app/helper/price";
 import type { ViewingAppointments, ViewingAppointmentsStatus } from "app/types/prisma-models";
-import { CalendarDays, Camera, MapPin, Phone, StickyNote } from "lucide-react";
+import { CalendarDays, Camera, MapPin, Phone, StickyNote, Trash } from "lucide-react";
 import { Link } from "react-router";
 
 interface ViewingAppointmentCardProps {
     appointment: ViewingAppointments;
+    onChooseDelete: Function
 }
 
 const STATUS_CONFIG: Record<
@@ -41,6 +42,7 @@ const STATUS_CONFIG: Record<
 
 export default function ViewingAppointmentCard({
     appointment,
+    onChooseDelete
 }: ViewingAppointmentCardProps) {
     const {
         scheduled_at,
@@ -95,11 +97,11 @@ export default function ViewingAppointmentCard({
                         </Link>
                     </h2>
 
-                    <span
+                    {/* <span
                         className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${statusConfig.className}`}
                     >
                         {statusConfig.label}
-                    </span>
+                    </span> */}
                 </div>
 
                 {/* PRICE */}
@@ -186,6 +188,7 @@ export default function ViewingAppointmentCard({
                             <p>{appointment.cancel_reason}</p>
                         </div>
                     )}
+                    <Trash onClick={() => onChooseDelete()} className="cursor-pointer hover:opacity-50 opacity-70" />
                 </div>
             </div>
         </Card>
