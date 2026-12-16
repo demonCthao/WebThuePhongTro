@@ -21,6 +21,7 @@ export default function ListingGridCard({
     isLike = false,
     onDelete = () => {},
 }: ListingRowCardProps) {
+    console.log("🚀 ~ ListingGridCard ~ room:", room)
     const notification = useNotificationStore();
     const authenSession = getSession();
     const {
