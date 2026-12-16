@@ -249,7 +249,7 @@ const getInitialForm = (data?: RoomInitialData | null): RoomFormData => ({
     longitude: toInputValue(data?.longitude),
     contact_name: data?.contact_name ?? "",
     contact_phone: data?.contact_phone ?? "",
-    contact_email: data?.contact_email?? "",
+    contact_email: data?.contact_email ?? "",
     zalo_phone: data?.zalo_phone ?? "",
     zalo_url: data?.zalo_url ?? "",
     amenity_ids: data?.amenity_ids ?? [],
@@ -326,12 +326,12 @@ export default function RoomModal({
     });
 
     const filteredWards = useMemo(
-    () =>
-        wards.filter(
-            (ward) => ward.province_id === Number(form.province_id)
-        ),
-    [wards, form.province_id],
-);
+        () =>
+            wards.filter(
+                (ward) => ward.province_id === Number(form.province_id),
+            ),
+        [wards, form.province_id],
+    );
 
     // ==========================================
 
@@ -1179,13 +1179,9 @@ export default function RoomModal({
 
                         <TextField
                             label="Giá nước (VNĐ/m³)"
-
                             type="number"
-
                             min={0}
-
                             value={form.water_price}
-
                             onChange={(value) =>
                                 handleChange("water_price", value)
                             }
@@ -1193,24 +1189,27 @@ export default function RoomModal({
 
                         <TextField
                             label="Số tầng"
-
                             type="number"
-
                             value={form.floor_no}
-
-                            onChange={(value) =>
-                                handleChange("floor_no", value)
-                            }
+                            onChange={(value) => {
+                                if (value === "") {
+                                    handleChange("floor_no", value);
+                                    return;
+                                }
+                                const number = Number(value);
+                                if (number < 1 || !Number.isInteger(number))
+                                    return;
+                                handleChange("floor_no", value);
+                            }}
+                            min={1}
+                            step={1}
                         />
 
                         <div>
                             <TextField
                                 label="Ngày có thể nhận phòng"
-
                                 type="date"
-
                                 value={form.available_from}
-
                                 onChange={(value) =>
                                     handleChange("available_from", value)
                                 }
@@ -1256,13 +1255,9 @@ export default function RoomModal({
                         <div className="sm:col-span-2">
                             <TextField
                                 label="Địa chỉ đường phố"
-
                                 value={form.street_address}
-
                                 required
-
                                 maxLength={255}
-
                                 onChange={handleStreetChange}
                             />
                         </div>
@@ -1333,10 +1328,8 @@ export default function RoomModal({
                             return (
                                 <label
                                     key={amenity.value}
-
                                     className={cn(
                                         "flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm transition",
-
                                         checked
                                             ? "border-[#dc3b2f] bg-[#fff7f5] text-[#dc3b2f]"
                                             : "border-neutral-200 text-neutral-600 hover:bg-neutral-50",
@@ -1344,9 +1337,7 @@ export default function RoomModal({
                                 >
                                     <input
                                         type="checkbox"
-
                                         checked={checked}
-
                                         onChange={(e) =>
                                             handleAmenityChange(
                                                 id,
@@ -1475,7 +1466,6 @@ export default function RoomModal({
                                                     onClick={() =>
                                                         handleMoveMedia(
                                                             index,
-
                                                             "up",
                                                         )
                                                     }
@@ -1495,7 +1485,6 @@ export default function RoomModal({
                                                     onClick={() =>
                                                         handleMoveMedia(
                                                             index,
-
                                                             "down",
                                                         )
                                                     }

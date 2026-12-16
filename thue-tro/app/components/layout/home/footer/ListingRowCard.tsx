@@ -21,7 +21,7 @@ export default function ListingRowCard({ room }: ListingRowCardProps) {
         to={`/phong-tro/${id}`}
         className="relative block h-[238px] w-[250px] shrink-0 overflow-hidden rounded-md max-sm:w-full"
       >
-        <Image src={room_media?.[0].url} alt={title} className="size-full" />
+        <Image src={room_media?.[0]?.url?? ""} alt={title} className="size-full" />
         <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/55 px-1.5 py-0.5 text-xs text-white">
           <Camera size={13} />
           {room_media?.length}
